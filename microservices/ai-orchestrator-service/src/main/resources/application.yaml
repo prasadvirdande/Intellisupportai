@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: ai-orchestrator-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/knowledgedb
+    username: ${USERNAMEDB}
+    password: ${PASSWORDDB}
+    driver-class-name: org.postgresql.Driver
+
+  ai:
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
+
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: llama3.2:3b
+          temperature: 0.7
+          top-p: 0.9
+          top-k: 40
+          num-predict: 1000
+          repeat-penalty: 1.1
+      embedding:
+        options:
+          model: nomic-embed-text
+
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 768
+        distance-type: COSINE_DISTANCE
+        index-type: HNSW
+        schema-name: public
+        table-name: vector_store
+
+server:
+  port: 8081
+
+services:
+  payment:
+    url: http://localhost:8085
+
+  order:
+    url: http://localhost:8084
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.springframework.ai: DEBUG
+    com.intellisupport: DEBUG

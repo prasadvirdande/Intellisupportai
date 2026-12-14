@@ -1,0 +1,35 @@
+  spring:
+    application:
+      name: payment-service
+
+    datasource:
+      url: jdbc:postgresql://localhost:5432/paymentdb
+      username: ${USERNAMEDB}
+      password: ${PASSWORDDB}
+      driver-class-name: org.postgresql.Driver
+
+    jpa:
+      hibernate:
+        ddl-auto: update
+      show-sql: true
+      properties:
+        hibernate:
+          format_sql: true
+
+  server:
+    port: 8085
+
+  services:
+    order:
+      url: http://localhost:8084
+
+  stripe:
+    secret-key: ${secretkey}
+    webhook-secret: ${webhooksecret}
+    success-url: "http://localhost:3000/payment/success?session_id={CHECKOUT_SESSION_ID}"
+    cancel-url: "http://localhost:3000/payment/cancel"
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: health,info
