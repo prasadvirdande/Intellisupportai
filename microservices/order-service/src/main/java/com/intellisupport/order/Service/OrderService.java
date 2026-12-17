@@ -5,7 +5,7 @@ import com.intellisupport.order.DTO.request.OrderItemRequest;
 
 import com.intellisupport.order.DTO.response.OrderItemResponse;
 import com.intellisupport.order.DTO.response.OrderResponse;
-
+import com.intellisupport.order.client.UserClient;
 import com.intellisupport.order.entity.*;
 
 
@@ -32,12 +32,13 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final UserClient userClient;
 
     @Transactional
     public OrderResponse createOrder(CreateOrderRequest request) {
 
         CustomerOrder order = CustomerOrder.builder()
-                .customerId(request.getCustomerId())
+                .customerId((long) userClient.getUserById(Math.toIntExact(request.getCustomerId())).id())
                 .orderNumber(generateOrderNumber())
                 .totalAmount(BigDecimal.ZERO)
                 .status(OrderStatus.CREATED)

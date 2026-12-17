@@ -2,12 +2,12 @@ package com.intellisupport.payment.service;
 
 import com.intellisupport.payment.Repository.PaymentRepository;
 import com.intellisupport.payment.client.OrderServiceClient;
-
+import com.intellisupport.payment.client.UserClient;
 import com.intellisupport.payment.dto.request.CreatePaymentRequest;
 import com.intellisupport.payment.dto.response.OrderResponseDto;
 import com.intellisupport.payment.dto.response.PaymentLookupResponse;
 import com.intellisupport.payment.dto.response.PaymentResponse;
-
+import com.intellisupport.payment.dto.response.UserResponse;
 import com.intellisupport.payment.entity.Payment;
 import com.intellisupport.payment.entity.enums.OrderStatus;
 import com.intellisupport.payment.entity.enums.PaymentStatus;
@@ -33,6 +33,7 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final OrderServiceClient orderServiceClient;
     private final StripeClient stripeClient;
+    private final UserClient userClient;
 
     @Value("${stripe.success-url}")
     private String successUrl;
@@ -44,13 +45,15 @@ public class PaymentService {
     public PaymentResponse createPayment(CreatePaymentRequest request)
             throws StripeException {
 
-        // 1. Fetch order details from Order Service
         OrderResponseDto order =
                 orderServiceClient.getOrderByOrderNumber(
                         request.getOrderNumber()
                 );
 
-        // 2. Validate order status
+        UserResponse user=userClient.getUserById(
+                Math.toIntExact(order.getCustomerId())
+        );
+
         if (order.getStatus() != OrderStatus.CREATED
                 && order.getStatus() != OrderStatus.PAYMENT_FAILED) {
 
@@ -59,7 +62,7 @@ public class PaymentService {
             );
         }
 
-        // 3. Validate order amount
+
         BigDecimal amount = order.getTotalAmount();
 
         if (amount == null
@@ -70,20 +73,20 @@ public class PaymentService {
             );
         }
 
-        // 4. Generate unique payment reference
+
         String paymentReference = "PAY-" + UUID.randomUUID();
 
-        // 5. Convert INR to paise
+
         long amountInPaise = amount
                 .movePointRight(2)
                 .longValueExact();
 
-        // 6. Mark order as PAYMENT_PENDING
+
         orderServiceClient.markPaymentPending(
                 order.getOrderNumber()
         );
 
-        // 7. Create Stripe Checkout Session
+
         SessionCreateParams params =
                 SessionCreateParams.builder()
 
@@ -93,11 +96,14 @@ public class PaymentService {
 
                         .setCancelUrl(cancelUrl)
 
+                        .setCustomerEmail(user.email())
+
+
+
                         .setClientReferenceId(
                                 order.getOrderNumber()
                         )
 
-                        // Checkout Session metadata
                         .putMetadata(
                                 "orderNumber",
                                 order.getOrderNumber()
@@ -108,7 +114,7 @@ public class PaymentService {
                                 order.getCustomerId().toString()
                         )
 
-                        // PaymentIntent metadata
+
                         .setPaymentIntentData(
                                 SessionCreateParams.PaymentIntentData.builder()
                                         .putMetadata(
@@ -221,7 +227,7 @@ public class PaymentService {
     }
 
 
-    // Get payment history associated with a customer
+
     public List<PaymentLookupResponse> getPaymentsByCustomerId(
             Long customerId) {
 
@@ -233,7 +239,7 @@ public class PaymentService {
     }
 
 
-    // Convert Payment entity into response DTO
+
     private PaymentLookupResponse mapToPaymentLookupResponse(
             Payment payment) {
 

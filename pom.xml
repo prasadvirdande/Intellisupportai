@@ -33,6 +33,7 @@
     <!-- Modules -->
     <modules>
         <module>microservices/ai-orchestrator-service</module>
+        <module>microservices/auth-service</module>
     </modules>
 
     <!-- Dependency Management -->

@@ -33,3 +33,5 @@
       web:
         exposure:
           include: health,info
+  jwt:
+    secret: ${jwt}

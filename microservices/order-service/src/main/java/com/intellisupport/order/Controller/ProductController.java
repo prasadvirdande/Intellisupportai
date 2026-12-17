@@ -21,16 +21,16 @@ public class ProductController {
 
     private final ProductService productService;
 
-    // Create Product
+
     @PostMapping
-    public ResponseEntity<ProductResponse> createProduct(
-            @Valid @RequestBody ProductRequest request) {
+    public ResponseEntity<List<ProductResponse>> createProduct(
+            @Valid @RequestBody List<ProductRequest> request) {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(productService.createProduct(request));
     }
 
-    // Get All Products
+
     @GetMapping
     public ResponseEntity<List<ProductResponse>> getAllProducts() {
 
@@ -39,7 +39,7 @@ public class ProductController {
         );
     }
 
-    // Get Product By Code
+
     @GetMapping("/{productCode}")
     public ResponseEntity<ProductResponse> getProduct(
             @PathVariable String productCode) {
@@ -49,7 +49,7 @@ public class ProductController {
         );
     }
 
-    // Update Product
+
     @PutMapping("/{id}")
     public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long id,
@@ -60,7 +60,7 @@ public class ProductController {
         );
     }
 
-    // Delete Product
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProduct(
             @PathVariable Long id) {
